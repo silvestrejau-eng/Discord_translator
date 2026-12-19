@@ -42,3 +42,8 @@ OCR e tradução são processados no aparelho. O app não envia texto a um servi
 
 ## Validação
 A compilação de validação após a correção da notificação é acionada por este commit.
+
+
+## Novidades de tradução
+- Seleção do idioma de origem (incluindo detecção automática) e do idioma de destino.
+- Exibição da tradução sobre a área do texto original reconhecido.
