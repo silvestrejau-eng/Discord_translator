@@ -39,3 +39,6 @@ Após uma execução bem-sucedida:
 
 ## Privacidade e limitações
 OCR e tradução são processados no aparelho. O app não envia texto a um servidor de tradução. A captura de tela pode conter qualquer conteúdo visível na área capturada. Somente texto visível e reconhecível é traduzido; imagens, stickers, GIFs e mensagens fora da tela não são tratados. A camada é externa ao Discord, portanto seu alinhamento pode variar com rolagem, zoom, rotação e barras do sistema. É um MVP experimental, não um produto validado em todos os aparelhos.
+
+## Validação
+A compilação de validação após a correção da notificação é acionada por este commit.
