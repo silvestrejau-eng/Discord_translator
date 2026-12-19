@@ -32,7 +32,6 @@ import com.google.mlkit.nl.translate.Translator
 import com.google.mlkit.nl.translate.TranslatorOptions
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.math.max
 
 class TranslationCaptureService : Service() {
     companion object {
@@ -190,12 +189,13 @@ class TranslationCaptureService : Service() {
     private fun buildNotification(): Notification {
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(this, CHANNEL_ID)
             else Notification.Builder(this)
-        return builder
+        val notification = builder
             .setContentTitle("Discord Translator ativo")
             .setContentText("Analisando a tela e traduzindo inglês ↔ português no aparelho")
-            .setSmallIcon(android.R.drawable.ic_menu_translate)
-            .setOngoing(true)
+            .setSmallIcon(android.R.drawable.ic_menu_view)
             .build()
+        notification.flags = notification.flags or Notification.FLAG_ONGOING_EVENT
+        return notification
     }
 
     private fun stopCapture() {
