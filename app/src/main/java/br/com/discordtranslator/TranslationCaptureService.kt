@@ -39,6 +39,8 @@ class TranslationCaptureService : Service() {
         const val ACTION_STOP = "br.com.discordtranslator.STOP"
         const val EXTRA_RESULT_CODE = "result_code"
         const val EXTRA_RESULT_DATA = "result_data"
+        const val EXTRA_SOURCE_LANGUAGE = "source_language"
+        const val EXTRA_TARGET_LANGUAGE = "target_language"
         private const val CHANNEL_ID = "discord_translator_capture"
         private const val NOTIFICATION_ID = 7031
     }
@@ -57,6 +59,8 @@ class TranslationCaptureService : Service() {
     private var screenWidth = 0
     private var screenHeight = 0
     private var density = 1
+    private var sourceLanguagePreference = "auto"
+    private var targetLanguagePreference = "pt"
     private val lastTexts = ConcurrentHashMap<String, Long>()
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -68,6 +72,8 @@ class TranslationCaptureService : Service() {
                 stopping.set(false)
                 createNotificationChannel()
                 startForeground(NOTIFICATION_ID, buildNotification())
+                sourceLanguagePreference = intent.getStringExtra(EXTRA_SOURCE_LANGUAGE) ?: "auto"
+                targetLanguagePreference = intent.getStringExtra(EXTRA_TARGET_LANGUAGE) ?: "pt"
                 val resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, 0)
                 @Suppress("DEPRECATION")
                 val resultData = intent.getParcelableExtra<Intent>(EXTRA_RESULT_DATA)
@@ -138,28 +144,34 @@ class TranslationCaptureService : Service() {
     }
 
     private fun identifyAndTranslate(text: String, bounds: Rect) {
-        languageId.identifyLanguage(text)
-            .addOnSuccessListener { language ->
-                val source = when (language) {
-                    "en" -> TranslateLanguage.ENGLISH
-                    "pt" -> TranslateLanguage.PORTUGUESE
-                    else -> null
-                } ?: return@addOnSuccessListener
-                val target = if (source == TranslateLanguage.ENGLISH) TranslateLanguage.PORTUGUESE else TranslateLanguage.ENGLISH
-                val cacheKey = "$source-$target"
-                val translator = translators.getOrPut(cacheKey) {
-                    Translation.getClient(TranslatorOptions.Builder().setSourceLanguage(source).setTargetLanguage(target).build())
+        if (sourceLanguagePreference == "auto") {
+            languageId.identifyLanguage(text)
+                .addOnSuccessListener { detected ->
+                    if (detected == "und") return@addOnSuccessListener
+                    translateWithLanguages(text, bounds, detected, targetLanguagePreference)
                 }
-                translator.downloadModelIfNeeded()
-                    .continueWithTask { task ->
-                        if (!task.isSuccessful) throw (task.exception ?: IllegalStateException("Falha ao baixar modelo de tradução"))
-                        translator.translate(text)
-                    }
-                    .addOnSuccessListener { translated ->
-                        if (translated.isNotBlank() && translated != text && !stopping.get()) {
-                            overlay.showTranslation(text, translated, bounds)
-                        }
-                    }
+        } else {
+            translateWithLanguages(text, bounds, sourceLanguagePreference, targetLanguagePreference)
+        }
+    }
+
+    private fun translateWithLanguages(text: String, bounds: Rect, sourceTag: String, targetTag: String) {
+        if (sourceTag == targetTag) return
+        val source = TranslateLanguage.fromLanguageTag(sourceTag) ?: return
+        val target = TranslateLanguage.fromLanguageTag(targetTag) ?: return
+        val cacheKey = "$source-$target"
+        val translator = translators.getOrPut(cacheKey) {
+            Translation.getClient(TranslatorOptions.Builder().setSourceLanguage(source).setTargetLanguage(target).build())
+        }
+        translator.downloadModelIfNeeded()
+            .continueWithTask { task ->
+                if (!task.isSuccessful) throw (task.exception ?: IllegalStateException("Falha ao baixar modelo de tradução"))
+                translator.translate(text)
+            }
+            .addOnSuccessListener { translated ->
+                if (translated.isNotBlank() && translated != text && !stopping.get()) {
+                    overlay.showTranslation(text, translated, bounds)
+                }
             }
     }
 
