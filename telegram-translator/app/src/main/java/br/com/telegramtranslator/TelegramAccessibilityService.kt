@@ -24,7 +24,7 @@ class TelegramAccessibilityService : AccessibilityService() {
         collectText(root, collected)
         val candidate = collected.toString().trim().lines()
             .filter { it.length in 3..500 }
-            .distinct().takeLast(6).joinToString("\\n")
+            .distinct().takeLast(6).joinToString("\n")
         if (candidate.isBlank() || candidate == lastText) return
         lastText = candidate
         Translator.detectLanguage(candidate) { language ->
@@ -37,7 +37,7 @@ class TelegramAccessibilityService : AccessibilityService() {
 
     private fun collectText(node: AccessibilityNodeInfo?, out: StringBuilder) {
         if (node == null || out.length > 3500) return
-        node.text?.toString()?.let { if (it.isNotBlank()) out.append(it).append("\\n") }
+        node.text?.toString()?.let { if (it.isNotBlank()) out.append(it).append("\n") }
         for (i in 0 until node.childCount) collectText(node.getChild(i), out)
     }
 
@@ -52,7 +52,7 @@ class TelegramAccessibilityService : AccessibilityService() {
             it.setOnClickListener { v -> v.visibility = View.GONE }
             overlay = it
         }
-        view.text = "TRADUÇÃO PARA PORTUGUÊS\\n$translated\\n\\nToque para ocultar"
+        view.text = "TRADUÇÃO PARA PORTUGUÊS\n$translated\n\nToque para ocultar"
         val wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         try {
             if (view.parent == null) {
