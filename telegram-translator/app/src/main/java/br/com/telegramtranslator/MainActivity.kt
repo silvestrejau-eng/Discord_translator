@@ -17,7 +17,7 @@ class MainActivity : Activity() {
             setPadding(32, 40, 32, 32)
         }
         layout.addView(TextView(this).apply {
-            text = "Telegram Translator\\n\\nTradução automática experimental para Telegram Web."
+            text = "Telegram Translator\n\nTradução automática experimental para Telegram Web."
             textSize = 18f
         })
         layout.addView(Button(this).apply {
@@ -41,7 +41,7 @@ class MainActivity : Activity() {
             }
         })
         layout.addView(TextView(this).apply {
-            text = "\\nUso: abra web.telegram.org no Chrome. A tradução detecta texto acessível na tela e apresenta um painel flutuante. O teclado traduz o texto digitado para o último idioma estrangeiro detectado."
+            text = "\nUso: abra web.telegram.org no Chrome. A tradução detecta texto acessível na tela e apresenta um painel flutuante. O teclado traduz o texto digitado para o último idioma estrangeiro detectado."
             textSize = 14f
         })
         setContentView(layout)
